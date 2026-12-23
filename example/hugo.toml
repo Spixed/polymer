@@ -23,6 +23,10 @@ themesDir = "../.."
   enable = true
   serverURL = "your_waline_server_url"
 
+[params.waline.turnstile]
+  enable = false
+  siteKey = "" # Set TURNSTILE_SECRET on the Waline server only.
+
 # Optional links below the copyright line. Repeat for more links.
 # [[menus.footer]]
 #   name = "Privacy"

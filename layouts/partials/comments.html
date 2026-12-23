@@ -1,4 +1,9 @@
 {{ if and .Site.Params.waline.enable .Site.Params.waline.serverURL }}
+{{ $turnstile := .Site.Params.waline.turnstile | default dict }}
+{{ $siteKey := strings.TrimSpace ($turnstile.siteKey | default "") }}
+{{ if and $turnstile.enable (not $siteKey) }}
+    {{ warnf "Waline Turnstile is enabled but params.waline.turnstile.siteKey is empty. Skipping Turnstile." }}
+{{ end }}
 <div id="waline" style="margin-top: 3rem;"></div>
 <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
 <script type="module">
@@ -7,6 +12,9 @@
     const walineConfig = {
         el: '#waline',
         serverURL: '{{ .Site.Params.waline.serverURL }}',
+        {{ if and $turnstile.enable $siteKey }}
+        turnstileKey: {{ $siteKey }},
+        {{ end }}
         dark: 'html[data-theme="dark"]',
         emoji: [
             '//unpkg.com/@waline/emojis@1.2.0/qq',
