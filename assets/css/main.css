@@ -198,7 +198,7 @@ header {
 .site-footer {
     padding: 4rem 2rem; border-top: var(--border);
     text-align: center;
-    font-family: 'Space Mono';
+    font-family: 'Space Mono', 'Noto Sans SC', sans-serif;
 }
 .footer-controls {
     position: fixed; bottom: 30px; left: 30px; z-index: 90;
@@ -219,6 +219,20 @@ header {
 }
 
 .footer-info { font-weight: 700; margin-top: 0; }
+.footer-links {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 0.5rem 1rem; margin-top: 0.75rem;
+    font-size: 0.875rem; line-height: 1.75;
+}
+.footer-links a {
+    color: var(--dark-grey); padding: 0 0.25rem;
+    text-decoration: underline 2px; text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
+}
+.footer-links a:hover,
+.footer-links a:focus-visible {
+    background: var(--yellow); color: #121212;
+}
 
 /* Back Button (Article Page) */
 .back-btn {
@@ -565,7 +579,8 @@ article h1 {
     .desktop-nav { display: none; }
     .menu-btn { display: flex; }
     
-    .site-footer { text-align: center; }
+    /* Leave room for the floating theme and language controls. */
+    .site-footer:has(.footer-links) { padding-bottom: 5.5rem; }
 }
 
 @media (max-width: 600px) {

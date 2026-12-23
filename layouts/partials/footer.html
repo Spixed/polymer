@@ -12,5 +12,12 @@
     
     <div class="footer-info">
         <p>&copy; {{ now.Format "2006" }} {{ .Site.Title }}. {{ T "all_rights_reserved" | default "ALL RIGHTS RESERVED." }}</p>
+        {{ with .Site.Menus.footer }}
+        <div class="footer-links">
+            {{ range . }}
+            <a href="{{ .URL }}"{{ if (urls.Parse .URL).Host }} target="_blank" rel="noopener"{{ end }}>{{ .Name }}</a>
+            {{ end }}
+        </div>
+        {{ end }}
     </div>
 </footer>
