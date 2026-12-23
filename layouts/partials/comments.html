@@ -8,6 +8,34 @@
 <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
 <script type="module">
     import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+    {{ if and $turnstile.enable $siteKey }}
+    // Waline v3 lazy-loads Turnstile and hardcodes compact on every submit.
+    function fitWalineCaptcha(api) {
+        const render = api.render;
+        api.render = function (container, options) {
+            if (options?.size === 'compact' && container instanceof Element &&
+                container.matches('#waline .wl-captcha-container') &&
+                container.closest('.wl-footer')?.clientWidth >= 300) {
+                return render.call(this, container, { ...options, size: 'normal' });
+            }
+            return render.apply(this, arguments);
+        };
+    }
+
+    if (window.turnstile) {
+        fitWalineCaptcha(window.turnstile);
+    } else {
+        // Capture the script load before Waline's own load handler runs.
+        document.addEventListener('load', function onLoad(event) {
+            if (event.target instanceof HTMLScriptElement &&
+                event.target.src.startsWith('https://challenges.cloudflare.com/turnstile/') && window.turnstile) {
+                document.removeEventListener('load', onLoad, true);
+                fitWalineCaptcha(window.turnstile);
+            }
+        }, true);
+    }
+    {{ end }}
     
     const walineConfig = {
         el: '#waline',

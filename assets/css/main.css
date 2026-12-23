@@ -1327,6 +1327,25 @@ sup.footnote-ref a:hover {
     opacity: 1;
 }
 
+/* Keep the verification widget clear of the word count and submit button. */
+#waline .wl-footer:has(.wl-captcha-container:not(:empty)) {
+    container-type: inline-size;
+    row-gap: 0.75rem;
+}
+#waline .wl-captcha-container:not(:empty) {
+    display: flex;
+    margin-inline-end: 1rem;
+}
+@container (max-width: 640px) {
+    #waline .wl-info:has(.wl-captcha-container:not(:empty)) { display: contents; }
+    #waline .wl-captcha-container:not(:empty) {
+        order: 1;
+        flex-basis: 100%;
+        justify-content: center;
+        margin-inline-end: 0;
+    }
+}
+
 [data-waline] mjx-container,
 [data-waline] mjx-container * {
     line-height: 0;
