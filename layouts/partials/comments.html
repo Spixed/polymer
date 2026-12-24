@@ -1,4 +1,19 @@
-{{ if and .Site.Params.waline.enable .Site.Params.waline.serverURL }}
+{{ $artalk := .Site.Params.artalk | default dict }}
+{{ $server := strings.TrimRight "/" (strings.TrimSpace ($artalk.serverURL | default "")) }}
+{{ $siteName := strings.TrimSpace ($artalk.site | default "") }}
+{{ if and $artalk.enable (not (and $server $siteName)) }}
+    {{ warnf "Artalk requires both params.artalk.serverURL and params.artalk.site. Skipping Artalk." }}
+{{ end }}
+{{ if and $artalk.enable $server $siteName }}
+{{ $locale := .Site.Language.Locale | default .Lang }}
+{{ $client := resources.Get "js/artalk.js" | minify | fingerprint }}
+<div id="artalk" data-server="{{ $server }}" data-site="{{ $siteName }}"
+     data-page-key="{{ .RelPermalink }}" data-page-title="{{ .Title }}"
+     data-locale="{{ cond (eq $locale "zh") "zh-CN" $locale }}"></div>
+<link rel="stylesheet" href="{{ $server }}/dist/Artalk.css">
+<script defer src="{{ $server }}/dist/Artalk.js"></script>
+<script type="module" src="{{ $client.RelPermalink }}" integrity="{{ $client.Data.Integrity }}"></script>
+{{ else if and .Site.Params.waline.enable .Site.Params.waline.serverURL }}
 {{ $turnstile := .Site.Params.waline.turnstile | default dict }}
 {{ $siteKey := strings.TrimSpace ($turnstile.siteKey | default "") }}
 {{ if and $turnstile.enable (not $siteKey) }}

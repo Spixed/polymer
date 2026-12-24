@@ -13,7 +13,7 @@ Polymer is a modern, high-contrast Hugo theme inspired by pop art and "Neo-Bruta
 - **Modern Typography**: High-impact fonts including Space Grotesk and Maple Mono.
 - **Dark Mode**: Seamless transition between light and dark themes.
 - **Math Support**: Built-in MathJax support for equations.
-- **Waline Comments**: Integrated Waline comment system.
+- **Comments**: Artalk and Waline follow the theme's light and dark modes.
 
 ## 🚀 Installation
 
@@ -91,6 +91,19 @@ enableEmoji = true
           block = [['$$', '$$'], ['\\[', '\\]']]
           inline = [['$', '$'], ['\\(', '\\)']]
 ```
+
+### 4. Using Artalk
+
+Add the following to `hugo.toml` with the base URL of your Artalk server and the site name. When Artalk is enabled and both fields are set, it takes precedence over Waline. Disable Artalk to switch back to your existing Waline configuration.
+
+```toml
+[params.artalk]
+  enable = true
+  serverURL = "https://artalk.example.com"
+  site = "My Blog" # Must match the site name in Artalk.
+```
+
+The theme loads the matching client from the server's `/dist/` directory and uses each page's relative permalink as its `pageKey` (e.g. `/post/1/` and `/en/post/1/`). If the blog and Artalk have different origins, add the blog origin to Artalk's `trusted_domains`. For local Hugo previews this is usually `http://localhost:1313`.
 
 ## 📝 Content Management
 

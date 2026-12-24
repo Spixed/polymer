@@ -213,6 +213,7 @@ header {
 
 @media (max-width: 900px) {
     .mobile-menu { display: flex; }
+    .footer-controls.artalk-in-view { visibility: hidden; }
     .footer-controls { 
         bottom: 20px; left: 20px; 
     }
@@ -1325,6 +1326,137 @@ sup.footnote-ref a:hover {
 }
 .katex-display:hover .copy-btn, .mjx-container[display="true"]:hover .copy-btn {
     opacity: 1;
+}
+
+#artalk {
+    margin-top: 3rem;
+    --at-color-font: var(--ink);
+    --at-color-deep: var(--ink);
+    --at-color-bg: var(--surface);
+    --at-color-main: var(--blue);
+}
+#artalk .atk-main-editor {
+    border: 3px solid var(--border-color);
+    border-radius: 0;
+    box-shadow: 5px 5px 0 var(--shadow-color);
+    margin-bottom: 1.5rem;
+}
+#artalk .atk-main-editor ::placeholder {
+    color: var(--dark-grey);
+}
+#artalk .atk-main-editor :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+#artalk .atk-editor-user-wrap:empty { display: none; }
+#artalk .atk-main-editor > .atk-header {
+    gap: 0.5rem;
+    padding: 12px;
+    border-bottom: 1px solid var(--at-color-border);
+}
+#artalk .atk-main-editor > .atk-header input {
+    min-width: 0;
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--ink);
+}
+#artalk .atk-main-editor > .atk-bottom {
+    padding: 10px 12px;
+    gap: 8px;
+}
+#artalk .atk-main-editor > .atk-notify-wrap {
+    right: 0;
+    bottom: 56px;
+}
+#artalk .atk-send-btn,
+#artalk .artalk-login {
+    min-width: 5.5em;
+    height: 36px;
+    padding-inline: 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 0;
+    font: 700 14px 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+}
+#artalk .artalk-login {
+    margin-inline-end: 8px;
+    background: var(--surface);
+    color: var(--ink);
+}
+#artalk .artalk-login:hover {
+    background: var(--ink);
+    color: var(--surface);
+}
+#artalk .atk-send-btn {
+    background: var(--yellow);
+    color: #121212;
+    border-color: #121212;
+}
+#artalk .atk-send-btn:hover { box-shadow: 2px 2px 0 var(--shadow-color); }
+#artalk .atk-item:has(> .atk-send-btn) { margin-inline-start: auto; }
+@media (max-width: 540px) {
+    #artalk .atk-main-editor > .atk-header { flex-wrap: wrap; }
+    #artalk .atk-main-editor > .atk-header input { flex: 1 1 40%; }
+    #artalk .atk-main-editor > .atk-header .atk-link { flex-basis: 100%; }
+}
+
+/* Artalk mounts its login layer outside the article. */
+.atk-auth-plugin-dialog.polymer-login {
+    width: min(380px, 92vw);
+    max-height: 90dvh;
+    background: var(--surface);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+}
+.polymer-login:has(.atk-login-page) .atk-auth-dialog-title .atk-back-btn,
+.polymer-login .atk-methods-page .atk-methods .atk-method-item[data-method="skip"],
+.polymer-login .artalk-social:empty { display: none; }
+.polymer-login .atk-auth-dialog-title .atk-text { font-weight: 700; }
+.polymer-login.atk-auth-plugin-dialog .atk-form input {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+}
+.polymer-login.atk-auth-plugin-dialog .atk-form input:focus {
+    border-color: var(--blue);
+    outline: 1px solid var(--blue);
+}
+.polymer-login.atk-auth-plugin-dialog .atk-form button[type=submit] {
+    background: var(--yellow);
+    color: #121212;
+    font-weight: 700;
+    border: 2px solid #121212;
+    border-radius: 0;
+}
+.polymer-login .artalk-social {
+    display: flex;
+    gap: 10px;
+    justify-content: safe center;
+    overflow-x: auto;
+    margin: 0 24px 14px;
+    padding: 16px 4px 8px;
+    border-top: 1px solid var(--at-color-border);
+}
+.artalk-social .atk-method-item {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    background: #fff;
+    color: #121212;
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+.artalk-social .atk-method-item:hover { box-shadow: 3px 3px 0 var(--ink); }
+.artalk-social .atk-method-text { display: none; }
+.artalk-social .atk-method-icon {
+    width: 32px;
+    height: 32px;
+    background: center / contain no-repeat;
 }
 
 /* Keep the verification widget clear of the word count and submit button. */

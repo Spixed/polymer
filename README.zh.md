@@ -13,7 +13,7 @@ Polymer 是一个受波普艺术和“新粗野主义”启发的现代高对比
 - **现代排版**：包含 Space Grotesk 和 Maple Mono 等高冲击力字体。
 - **暗黑模式**：无缝切换明暗主题。
 - **数学公式支持**：内置 MathJax 支持。
-- **Waline 评论**：集成 Waline 评论系统。
+- **评论系统**：支持 Artalk 和 Waline，评论区跟随主题切换明暗模式。
 
 ## 🚀 安装
 
@@ -74,6 +74,19 @@ enableEmoji = true
           block = [['$$', '$$'], ['\\[', '\\]']]
           inline = [['$', '$'], ['\\(', '\\)']]
 ```
+
+### 4. 使用 Artalk
+
+将以下配置加入 `hugo.toml`，填写 Artalk 服务根地址和站点名。启用 Artalk 且两项均已填写时，主题会优先加载 Artalk。关闭 Artalk 即可切回已配置的 Waline。
+
+```toml
+[params.artalk]
+  enable = true
+  serverURL = "https://artalk.example.com"
+  site = "我的博客" # 与 Artalk 中的站点名一致
+```
+
+主题从该服务的 `/dist/` 加载配套客户端，以文章的相对永久链接作为 `pageKey`（例如 `/post/1/` 和 `/en/post/1/`）。跨域部署时，请在 Artalk 的 `trusted_domains` 中加入博客的来源地址，本地预览通常为 `http://localhost:1313`。
 
 ## 📝 内容管理
 
