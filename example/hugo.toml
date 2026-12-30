@@ -38,6 +38,9 @@ themesDir = "../.."
 #   name = "Privacy"
 #   url = "/privacy/"
 #   weight = 10
+#   params.icon = "icons/privacy.png" # Optional image in static/
+#   params.translations.zh.name = "隐私政策"
+#   params.translations.zh.url = "/zh/privacy/"
 
 [taxonomies]
   category = "categories"

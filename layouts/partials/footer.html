@@ -15,7 +15,12 @@
         {{ with .Site.Menus.footer }}
         <div class="footer-links">
             {{ range . }}
-            <a href="{{ .URL }}"{{ if (urls.Parse .URL).Host }} target="_blank" rel="noopener"{{ end }}>{{ .Name }}</a>
+            {{ $translation := index (.Params.translations | default dict) site.Language.Lang }}
+            {{ $url := $translation.url | default .URL }}
+            <a href="{{ $url }}"{{ if (urls.Parse $url).Host }} target="_blank" rel="noreferrer"{{ end }}>
+                {{- with .Params.icon }}<img src="{{ . | relURL }}" alt="">{{ end -}}
+                {{ $translation.name | default .Name -}}
+            </a>
             {{ end }}
         </div>
         {{ end }}
