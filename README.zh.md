@@ -40,6 +40,7 @@ enableEmoji = true
   description = "一个数字粗野主义主题"
   math = true
   mathEngine = "mathjax"
+  codeLigatures = true # 是否开启 Maple Mono 代码连字（calt），设为 false 关闭
   favicon = "/logo.png"
 
   [params.waline]
@@ -74,6 +75,14 @@ enableEmoji = true
           block = [['$$', '$$'], ['\\[', '\\]']]
           inline = [['$', '$'], ['\\(', '\\)']]
 ```
+
+### 代码连字（Maple Mono）
+
+主题默认通过 ZeoSeven Fonts 引入 `Maple Mono NF CN`（内置 OpenType `calt` 智能编程连字，可将 `->`、`=>`、`!==`、`===`、`<=`、`>=`、`&&`、`||` 等运算符显示为连体字形）。
+
+- **全站开关**：在 `hugo.toml` 的 `[params]` 中设置 `codeLigatures = true` 开启、`codeLigatures = false`（或不配置）关闭；主题会通过 `html[data-code-ligatures]` 自动对正文行内代码与代码块应用 `font-variant-ligatures: contextual; font-feature-settings: "calt" 1;`（关闭时为 `none` / `"calt" 0`）。
+- **单篇覆盖**：可在文章 Front Matter 中添加 `codeLigatures: true` 或 `codeLigatures: false` 单独覆盖全站设置。
+- **进阶特性**：如需启用 Maple Mono 的其他 OpenType 变体（如带斜杠零 `zero`、样式集 `ss01`–`ss11` 或字符变体 `cv01`–`cv99`），可在自定义 CSS 中调整 `.content code, .content pre` 的 `font-feature-settings`。
 
 ### 4. 使用 Artalk
 

@@ -17,6 +17,7 @@ themesDir = "../.."
   description = "A Digital Brutalism Theme"
   math = true
   mathEngine = "mathjax"
+  codeLigatures = true # Enable Maple Mono coding ligatures (`calt`); set false to disable
   favicon = "https://api.dicebear.com/7.x/bottts/png?seed=Polymer"
 
 # Artalk takes precedence over Waline when enabled with a server URL and site name.

@@ -691,6 +691,19 @@ article h1 {
 }
 .content pre code:hover { background: transparent; color: inherit; transform: none; box-shadow: none; }
 
+/* Code font ligatures (Maple Mono OpenType `calt`), toggled via
+   `params.codeLigatures` in hugo.toml or `codeLigatures` in front matter. */
+html[data-code-ligatures="on"] .content code,
+html[data-code-ligatures="on"] .content pre {
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1;
+}
+html[data-code-ligatures="off"] .content code,
+html[data-code-ligatures="off"] .content pre {
+    font-variant-ligatures: none;
+    font-feature-settings: "calt" 0;
+}
+
 /* Code Block Container */
 .code-container {
     position: relative;

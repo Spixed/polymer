@@ -40,6 +40,7 @@ enableEmoji = true
   description = "A Digital Brutalism Theme"
   math = true
   mathEngine = "mathjax"
+  codeLigatures = true # Enable Maple Mono coding ligatures (`calt`); set false to disable
   favicon = "/logo.png"
 
   [params.waline]
@@ -91,6 +92,14 @@ enableEmoji = true
           block = [['$$', '$$'], ['\\[', '\\]']]
           inline = [['$', '$'], ['\\(', '\\)']]
 ```
+
+### Code Ligatures (Maple Mono)
+
+The theme loads `Maple Mono NF CN` via ZeoSeven Fonts, which preserves OpenType `calt` programming ligatures (rendering sequences like `->`, `=>`, `!==`, `===`, `<=`, `>=`, `&&`, and `||` as connected glyphs).
+
+- **Site-wide toggle**: Set `codeLigatures = true` under `[params]` in `hugo.toml` to enable ligatures, or `codeLigatures = false` (default when omitted) to disable them. The theme toggles `font-variant-ligatures: contextual; font-feature-settings: "calt" 1;` vs. `none` / `"calt" 0` on inline code and code blocks via `html[data-code-ligatures]`.
+- **Per-post override**: Add `codeLigatures: true` or `codeLigatures: false` in a post's Front Matter to override the site-wide setting.
+- **Additional OpenType features**: To enable extra Maple Mono features (such as slashed zero `zero`, stylistic sets `ss01`–`ss11`, or character variants `cv01`–`cv99`), customize `font-feature-settings` on `.content code, .content pre` in CSS.
 
 ### 4. Using Artalk
 
