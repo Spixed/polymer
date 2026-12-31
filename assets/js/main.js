@@ -541,7 +541,210 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 6. TOC SPY ---
+    // --- 6. TOC SPY & ANCHOR SCROLL ALIGNMENT ---
+    const getScrollOffset = () => {
+        const header = document.querySelector("header");
+        const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 90;
+        return headerHeight + 30;
+    };
+
+    const syncScrollPadding = () => {
+        document.documentElement.style.scrollPaddingTop = `${getScrollOffset()}px`;
+    };
+
+    const decodeHashId = (hash) => {
+        if (!hash || hash === "#") return "";
+        const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+        try {
+            return decodeURIComponent(raw);
+        } catch (e) {
+            return raw;
+        }
+    };
+
+    const getHashTarget = (hash) => {
+        const id = decodeHashId(hash);
+        return id ? document.getElementById(id) : null;
+    };
+
+    const scrollToTarget = (target, behavior = "instant") => {
+        if (!target) return;
+        const targetTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - getScrollOffset());
+        window.scrollTo({ top: targetTop, behavior });
+    };
+
+    syncScrollPadding();
+    window.addEventListener("resize", syncScrollPadding);
+
+    let cancelActiveAnchorSync = null;
+
+    function trackAnchorAlignment(target, { initialBehavior = "instant", settleMs = 3000 } = {}) {
+        if (!target) return;
+        if (cancelActiveAnchorSync) {
+            cancelActiveAnchorSync();
+            cancelActiveAnchorSync = null;
+        }
+
+        let cancelled = false;
+        let isCorrecting = false;
+        let scrollSettled = initialBehavior === "instant";
+        let resizeObserver = null;
+        let stopTimer = null;
+        let scrollIdleTimer = null;
+        const supportsScrollEnd = "onscrollend" in window;
+
+        const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+
+        const cancel = () => {
+            if (cancelled) return;
+            cancelled = true;
+            if (resizeObserver) resizeObserver.disconnect();
+            if (stopTimer) clearTimeout(stopTimer);
+            if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+            window.removeEventListener("wheel", cancel);
+            window.removeEventListener("touchstart", cancel);
+            window.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("pointerdown", onPointerDown);
+            window.removeEventListener("load", onLateSettle);
+            window.removeEventListener("scrollend", onScrollEnd);
+            window.removeEventListener("scroll", onFallbackScroll);
+            if (cancelActiveAnchorSync === cancel) cancelActiveAnchorSync = null;
+        };
+
+        const onKeyDown = (e) => {
+            if (scrollKeys.has(e.key)) cancel();
+        };
+
+        const onPointerDown = (e) => {
+            if (e.target instanceof Element && e.target.closest('a[href*="#"]')) return;
+            cancel();
+        };
+
+        const alignNow = (behavior = "instant") => {
+            if (cancelled || isCorrecting) return;
+            const offset = getScrollOffset();
+            const desiredTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset);
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const clampedTop = Math.min(desiredTop, maxScroll);
+            if (Math.abs(window.scrollY - clampedTop) <= 2) return;
+            isCorrecting = true;
+            window.scrollTo({ top: desiredTop, behavior });
+            requestAnimationFrame(() => {
+                isCorrecting = false;
+            });
+        };
+
+        const onLateSettle = () => {
+            if (scrollSettled) alignNow("instant");
+        };
+
+        const onScrollEnd = () => {
+            if (cancelled) return;
+            scrollSettled = true;
+            if (scrollIdleTimer) {
+                clearTimeout(scrollIdleTimer);
+                scrollIdleTimer = null;
+            }
+            window.removeEventListener("scroll", onFallbackScroll);
+            alignNow("instant");
+        };
+
+        const onFallbackScroll = () => {
+            if (cancelled || scrollSettled) return;
+            if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+            scrollIdleTimer = setTimeout(onScrollEnd, 180);
+        };
+
+        cancelActiveAnchorSync = cancel;
+
+        window.addEventListener("wheel", cancel, { passive: true });
+        window.addEventListener("touchstart", cancel, { passive: true });
+        window.addEventListener("keydown", onKeyDown, { passive: true });
+        window.addEventListener("pointerdown", onPointerDown, { passive: true });
+
+        // Initial scroll (run on next frame so DOM mutations like adjustDropCap / mobile menu close finish first)
+        requestAnimationFrame(() => {
+            if (cancelled) return;
+            scrollToTarget(target, initialBehavior);
+        });
+
+        // Re-align if fonts, lazy/external images, MathJax, or comments shift layout
+        const observeRoot = document.querySelector(".article-main") || document.body;
+        if (typeof ResizeObserver !== "undefined" && observeRoot) {
+            resizeObserver = new ResizeObserver(() => {
+                if (cancelled || !scrollSettled) return;
+                alignNow("instant");
+            });
+            resizeObserver.observe(observeRoot);
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(onLateSettle);
+        }
+
+        if (typeof MathJax !== "undefined" && MathJax.startup && MathJax.startup.promise) {
+            MathJax.startup.promise.then(onLateSettle).catch(() => {});
+        }
+
+        if (document.readyState !== "complete") {
+            window.addEventListener("load", onLateSettle, { once: true });
+        }
+
+        if (initialBehavior === "smooth") {
+            if (supportsScrollEnd) {
+                window.addEventListener("scrollend", onScrollEnd, { once: true });
+            } else {
+                window.addEventListener("scroll", onFallbackScroll, { passive: true });
+                scrollIdleTimer = setTimeout(onScrollEnd, 600);
+            }
+        }
+
+        const scheduleStop = () => {
+            if (cancelled) return;
+            if (stopTimer) clearTimeout(stopTimer);
+            stopTimer = setTimeout(cancel, settleMs);
+        };
+
+        if (document.readyState === "complete") {
+            scheduleStop();
+        } else {
+            window.addEventListener("load", scheduleStop, { once: true });
+            stopTimer = setTimeout(cancel, settleMs + 2500);
+        }
+    }
+
+    // Direct URL visit with a #hash (e.g. /post/process/#%E4%B8%89%E7%BB%93%E5%B0%BE)
+    if (window.location.hash) {
+        const initialTarget = getHashTarget(window.location.hash);
+        if (initialTarget) {
+            trackAnchorAlignment(initialTarget, { initialBehavior: "instant", settleMs: 3000 });
+        }
+    }
+
+    // Same-page anchor clicks (TOC links, footnote jumps, etc.)
+    document.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+        if (!link || !link.hash) return;
+        if (link.origin !== window.location.origin || link.pathname !== window.location.pathname) return;
+
+        const target = getHashTarget(link.hash);
+        if (!target) return;
+
+        const behavior = prefersReducedMotion ? "instant" : "smooth";
+
+        // Same hash click: browser won't fire hashchange or re-scroll reliably
+        if (link.hash === window.location.hash) {
+            e.preventDefault();
+            trackAnchorAlignment(target, { initialBehavior: behavior, settleMs: 2500 });
+            return;
+        }
+
+        // Different hash click: let native :target update while ensuring exact final alignment
+        // (especially if mobile menu just restored overflow or late assets shift layout)
+        trackAnchorAlignment(target, { initialBehavior: behavior, settleMs: 2500 });
+    });
+
     const tocHeaders = document.querySelectorAll(".content h2[id], .content h3[id]");
     const tocLinks = document.querySelectorAll("aside nav a");
     
@@ -549,11 +752,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let ticking = false;
 
     function highlightToc() {
-        const scrollPos = window.scrollY + 50;
+        const threshold = getScrollOffset() + 10;
         let currentId = "";
 
         tocHeaders.forEach(header => {
-            if (header.offsetTop <= scrollPos) {
+            if (header.getBoundingClientRect().top <= threshold) {
                 currentId = header.id;
             }
         });
@@ -562,9 +765,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // EVERY link at once (the old behaviour) read as a broken underline.
         tocLinks.forEach(link => {
             link.classList.remove("active");
-            // .hash returns "#id" even when the href is a full URL, so this
-            // survives Hugo ToCs that emit absolute anchors.
-            if (currentId && link.hash === "#" + currentId) {
+            // Decode .hash so non-ASCII (e.g. Chinese) heading IDs match reliably.
+            if (currentId && decodeHashId(link.hash) === currentId) {
                 link.classList.add("active");
             }
         });

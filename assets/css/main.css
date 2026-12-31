@@ -63,7 +63,7 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 20px; /* Account for sticky header */
+    scroll-padding-top: 120px; /* Account for sticky header + breathing room */
 }
 
 /* Dark Theme Overrides */
@@ -586,6 +586,7 @@ article h1 {
 }
 
 @media (max-width: 600px) {
+    html { scroll-padding-top: 96px; }
     main.article-main { padding: 1rem; }
     header { padding: 1rem; }
 }
@@ -1039,7 +1040,7 @@ pre.linenos.chroma { padding-left: 0; }
 }
 
 .content hr { border: 0; border-top: var(--border); margin: 3rem 0; }
-.content img { max-width: 100%; border: var(--border); box-shadow: var(--shadow); margin: 2rem 0; }
+.content img { max-width: 100%; height: auto; border: var(--border); box-shadow: var(--shadow); margin: 2rem 0; }
 
 /* Links in Content */
 .content a {
@@ -1140,7 +1141,6 @@ sup.footnote-ref a:hover {
 /* Target highlight for footnotes */
 :target {
     animation: highlight 2s ease-in-out;
-    scroll-margin-top: 100px; /* Offset for header/padding */
 }
 
 @keyframes highlight {

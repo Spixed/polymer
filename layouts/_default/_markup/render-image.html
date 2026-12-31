@@ -17,15 +17,51 @@
     {{- $height = printf "%spx" $height -}}
   {{- end -}}
   {{- $style = printf "%s height: %s;" $style $height -}}
+  {{- if not $width -}}
+    {{- $style = printf "%s width: auto;" $style -}}
+  {{- end -}}
 {{- end -}}
+
+{{- $intrinsicW := 0 -}}
+{{- $intrinsicH := 0 -}}
+{{- if not $u.IsAbs -}}
+  {{- $relPath := strings.TrimPrefix "./" (strings.TrimPrefix "/" $u.Path) -}}
+  {{- with .Page.Resources.GetMatch $relPath -}}
+    {{- if and (ne .MediaType.SubType "svg") .Width .Height -}}
+      {{- $intrinsicW = .Width -}}
+      {{- $intrinsicH = .Height -}}
+    {{- end -}}
+  {{- else -}}
+    {{- with resources.Get $relPath -}}
+      {{- if and (ne .MediaType.SubType "svg") .Width .Height -}}
+        {{- $intrinsicW = .Width -}}
+        {{- $intrinsicH = .Height -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if findRE `(?i)\.(png|jpe?g|gif|webp)$` $relPath -}}
+        {{- $staticPath := path.Join "static" $relPath -}}
+        {{- if fileExists $staticPath -}}
+          {{- with imageConfig $staticPath -}}
+            {{- $intrinsicW = .Width -}}
+            {{- $intrinsicH = .Height -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hasSize := or (and (gt $intrinsicW 0) (gt $intrinsicH 0)) (and $width $height) -}}
 
 <figure class="image-figure">
     <img src="{{ $src | safeURL }}"
          alt="{{ .Text }}"
          {{ with .Title }}title="{{ . }}"{{ end }}
+         {{ if and (gt $intrinsicW 0) (gt $intrinsicH 0) }}width="{{ $intrinsicW }}" height="{{ $intrinsicH }}"{{ end }}
          {{ if ne $style "" }}style="{{ $style | safeCSS }}"{{ end }}
          class="content-image"
-         loading="lazy"
+         decoding="async"
+         {{ if $hasSize }}loading="lazy"{{ end }}
     />
     {{ if .Text }}
     <figcaption>{{ .Text | safeHTML }}</figcaption>
